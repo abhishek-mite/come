@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Final Word Animation</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    margin-top: 100px;
+    overflow: hidden;
+}
+
+/* SCROLL BOX */
+.scroll-box {
+    width: 100%;
+    overflow: hidden;
+    height: 60px;
+    position: relative;
+    margin: 10px 0;
+}
+
+/* SCROLL TEXT */
+.scroll-text {
+    position: absolute;
+    white-space: nowrap;
+    font-size: 42px;
+    font-weight: bold; /* BOLD */
+    color: maroon;
+    animation: scrollLoop 5s linear;
+}
+
+/* FULL RIGHT → LEFT */
+@keyframes scrollLoop {
+    from { transform: translateX(100vw); }
+    to { transform: translateX(-100%); }
+}
+
+/* FINAL BOX */
+#finalBox {
+    position: relative;
+    height: 150px;
+    margin-top: 50px;
+}
+
+/* LETTER */
+.letter {
+    position: absolute;
+    font-size: 50px;
+    font-weight: bold;
+    color: maroon;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 1.5s ease-in-out;
+}
+</style>
+
+</head>
+
+<body>
+
+<button onclick="start()">COME</button>
+
+<div id="container"></div>
+<div id="finalBox"></div>
+
+<script>
+function start() {
+    const word = "COME";
+    const container = document.getElementById("container");
+    const finalBox = document.getElementById("finalBox");
+
+    container.innerHTML = "";
+    finalBox.innerHTML = "";
+
+    // STEP 1
+    let box1 = document.createElement("div");
+    box1.className = "scroll-box";
+    box1.innerHTML = `<div class="scroll-text">${word}</div>`;
+    container.appendChild(box1);
+
+    // remove after animation ends → start next
+    setTimeout(() => {
+        container.innerHTML = "";
+
+        // STEP 2
+        let box2 = document.createElement("div");
+        box2.className = "scroll-box";
+        box2.innerHTML = `<div class="scroll-text">${word.split("").join(" + ")}</div>`;
+        container.appendChild(box2);
+
+    }, 5000);
+
+    // STEP 3
+    setTimeout(() => {
+        container.innerHTML = "";
+
+        let box3 = document.createElement("div");
+        box3.className = "scroll-box";
+        box3.innerHTML = `<div class="scroll-text">${word.split("").reverse().join(" + ")}</div>`;
+        container.appendChild(box3);
+
+    }, 10000);
+
+  setTimeout(() => {
+    container.innerHTML = "";
+    finalBox.innerHTML = "";
+
+    const wordArr = word.split("");
+    const spacing = 70;
+
+    function animateLetter(i) {
+        if (i >= wordArr.length) return;
+
+        let span = document.createElement("span");
+        span.innerText = wordArr[i];
+        span.className = "letter";
+
+        let offsetX = (i - wordArr.length / 2) * spacing;
+
+        // 👉 START COMPLETELY OUTSIDE SCREEN (KEY FIX)
+        if (i === 0) { 
+            // C → TOP (far above screen)
+            span.style.transform = `translate(${offsetX}px, -120vh)`;
+        } 
+        else if (i === 1) { 
+            // O → BOTTOM (far below screen)
+            span.style.transform = `translate(${offsetX}px, 120vh)`;
+        } 
+        else if (i === 2) { 
+            // M → LEFT (far left outside)
+            span.style.transform = `translate(calc(${offsetX}px - 120vw), 0px)`;
+        } 
+        else { 
+            // E → RIGHT (far right outside)
+            span.style.transform = `translate(calc(${offsetX}px + 120vw), 0px)`;
+        }
+
+        finalBox.appendChild(span);
+
+        // 👉 MOVE TO CENTER
+        setTimeout(() => {
+            span.style.transform = `translate(${offsetX}px, 0px)`;
+        }, 100);
+
+        // 👉 NEXT LETTER AFTER FINISH
+        setTimeout(() => {
+            animateLetter(i + 1);
+        }, 1800); // slightly slower for smoothness
+    }
+
+    animateLetter(0);
+
+}, 15000);
+
+
+// FINAL MERGE
+setTimeout(() => {
+    finalBox.innerHTML = `<span style="color:maroon;font-size:50px;font-weight:bold;">${word}</span>`;
+}, 15000 + (word.length * 1800));
+}
+</script>
+
+</body>
+</html>
